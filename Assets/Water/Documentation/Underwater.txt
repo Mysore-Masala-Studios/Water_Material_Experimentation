@@ -1,0 +1,29 @@
+WATER SYSTEM 2.1.1 • UNDERWATER
+
+Setup
+
+1. Keep your current water material. In Unity, choose Water > Enable Underwater on Active URP Renderer. This adds the underwater feature and enables the depth and opaque textures on the active pipeline.
+2. Add WaterBody on the water Mesh Renderer. Select Bounded Plane, Ocean, or Convex Volume. A bounded plane uses its local mesh bounds as the rectangular footprint. Set Bottom Depth in local units.
+3. For an ocean, add WaterOceanGrid and assign the gameplay camera. Use a level transform and set Ocean Radius to cover the camera's visible range in local units. The grid moves around the camera while its positions and UVs stay anchored in the water body's space.
+4. For a closed volume, use the existing volume shader and renderer feature setup. Use one readable, watertight convex mesh with outward-facing triangles. The box and sphere in the source showcase are examples.
+5. Optionally create and assign a Water > Underwater Profile. Set scattering colour, density, visibility distance, sunlight and optional shafts. With no profile, the water material supplies the depth colour and density. Shafts default to off.
+
+Gameplay
+
+WaterBody.TrySample(position, out var sample) reports water membership, immersion depth and world-space current. Plane and ocean samples additionally provide a surface point, normal and vertical wave velocity. Put WaterImmersionProbe on the actor and another on its camera to get separate Entered and Exited events.
+
+WaterBody.AddDisturbance(position, amplitude, radius, duration) creates a local ripple. This uses local amplitude and radius, in Unity units with unit object scale. Up to eight disturbances are retained per body. A new disturbance replaces the oldest slot once all eight slots have been submitted. Use WaterCurrentZone for an additive box-shaped current within a particular body.
+
+For rising bubbles, add WaterBubbleEmitter to a submerged vent, piece of equipment, or actor. Assign a sphere mesh and a material using Water System/Underwater Bubble. Set the emission rate to zero and call EmitBurst(count) for breath, impacts, or other discrete events. Each bubble rises, drifts with the water current, and disappears as it reaches the sampled boundary. The showcase uses small, spaced diver breaths. Its seabed emitter is available with emission off by default. The bubble material uses the same per-fragment fog as the glass example.
+
+GPU boundary passes use the surface mesh and animated displacement. CPU queries use analytic swells and ripples, with a hull approximation for volumes. CPU plane samples omit the small legacy texture displacement and interpolate across the full analytic surface instead of the render mesh triangles. At the default wave heights the omitted texture component is bounded by 0.004 local units. Use sufficiently tessellated surfaces and a gameplay crossing tolerance appropriate to the scale and wave settings.
+
+Transparent materials
+
+Use WaterTransparentFog_float in WaterUnderwaterSampling.hlsl as a Shader Graph Custom Function at fragment stage. Set the function name to WaterTransparentFog and Precision to Float. Provide absolute world position (Vector3), normalized screen UV (Vector2, Screen Position in Default mode), and straight-alpha RGB (Vector3). Use its Color output before any premultiplication and keep the original alpha. This applies camera-to-fragment fog, bounded by the water exit. Scene refraction samples opaque colour. Transparency sorting and glass behind another refracting surface retain the usual screen-space limitations.
+
+Rendering and support
+
+Use URP Render Graph with a single base perspective camera. The underwater path treats one interval that starts in water per pixel. Separate bodies can have independent profiles. The underside evaluates the same world-space surface-foam pattern as the exterior. Its rendering applies transmission and reflection from below. Overlapping or nested bodies, concave volumes, camera stacks, orthographic cameras, XR and mobile are outside the tested setup. Screen-space UI is drawn after underwater. Use the renderer feature's debug views to inspect entry and exit, optical distance and exit normals.
+
+The source project contains WaterShowcase_Underwater. Press Play for the camera tour or position the gameplay camera manually. See the repository documentation for the validated editor and graphics API matrix.

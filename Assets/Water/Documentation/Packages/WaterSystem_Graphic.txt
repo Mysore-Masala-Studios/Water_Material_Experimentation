@@ -1,4 +1,4 @@
-Graphic / plane and volume
+Water System 2.1.1 · Graphic / plane and volume
 
 Exported with Unity 6000.6.2f1. Install Universal RP and Shader Graph in Package Manager before importing; Unity resolves their dependencies.
 Resolved package versions:
@@ -25,5 +25,5 @@ Choose your URP asset in Graphics/Quality settings before running setup. No proj
 Includes required shader dependencies. No demo scenes or project renderer settings are included.
 Includes the plane and volume presets for this style. The shared graphs expose all style controls, but the other three styles' material presets are not included.
 Packages retain shared GUIDs and can be imported together. Importing another package updates the shared assets instead of duplicating them.
-The current system supports viewing water from outside. Underwater camera rendering is not implemented.
+Underwater is opt-in. See Assets/Water/Documentation/Underwater.txt for setup, supported geometry, and the transparent shader integration.
 Free to use, modify and redistribute. Commercial use requires visible credit: Water system by LazySakana — https://lazysakana.co.in. Public credit is optional for noncommercial use. See Assets/Water/Documentation/LICENSE.txt.

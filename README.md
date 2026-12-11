@@ -10,6 +10,10 @@ The project brings waves, foam, depth colour, refraction, and caustics into one 
 
 It includes two master graphs, 34 shared subgraphs, eight material presets, and renderer support for closed volumes. The system is free to use and modify. Commercial use requires credit to **LazySakana**.
 
+## Underwater in 2.1.1
+
+Underwater rendering is opt-in for the four existing styles. It adds a moving waterline, an underside with the same surface foam, depth-based visibility, directional light, and reactive ripples. Bounded planes, an open-ocean grid, and separate convex volumes use the same water query and current APIs. See the [underwater setup guide](Assets/Water/Documentation/Underwater.txt) to enable it in an existing v1 scene.
+
 ## See it in use
 
 ### Water surfaces
@@ -91,16 +95,16 @@ The active masters live in `Assets/Materials/Water/Shader/Masters`. Their shared
 
 ## Download a package
 
-Download the ready-made `.unitypackage` files from [GitHub Releases](https://github.com/SakanaLazy/Water_Material_Experimentation/releases/latest). Choose a style package, Graphs Only, or Complete:
+Download the ready-made `.unitypackage` files from [GitHub Releases](https://github.com/Mysore-Masala-Studios/Water_Material_Experimentation/releases/latest). Choose a style package, Graphs Only, or Complete.
 
 | Download | Contents |
 | --- | --- |
-| [Realistic](https://github.com/SakanaLazy/Water_Material_Experimentation/releases/download/v1.0.0/WaterSystem_Realistic.unitypackage) | Realistic plane and volume presets, with all required shader support |
-| [Lightly Stylized](https://github.com/SakanaLazy/Water_Material_Experimentation/releases/download/v1.0.0/WaterSystem_LightlyStylized.unitypackage) | Lightly Stylized plane and volume presets, with all required shader support |
-| [Strongly Stylized](https://github.com/SakanaLazy/Water_Material_Experimentation/releases/download/v1.0.0/WaterSystem_StronglyStylized.unitypackage) | Strongly Stylized plane and volume presets, with all required shader support |
-| [Graphic](https://github.com/SakanaLazy/Water_Material_Experimentation/releases/download/v1.0.0/WaterSystem_Graphic.unitypackage) | Graphic plane and volume presets, with all required shader support |
-| [Graphs Only](https://github.com/SakanaLazy/Water_Material_Experimentation/releases/download/v1.0.0/WaterSystem_GraphsOnly.unitypackage) | Both masters and all 34 subgraphs; create your own materials, with all required shader support |
-| [Complete](https://github.com/SakanaLazy/Water_Material_Experimentation/releases/download/v1.0.0/WaterSystem_Complete.unitypackage) | All four styles, all eight presets, both masters, and all 34 subgraphs, with all required shader support |
+| [Realistic](https://github.com/Mysore-Masala-Studios/Water_Material_Experimentation/releases/latest/download/WaterSystem_Realistic.unitypackage) | Realistic plane and volume presets, with all required shader support |
+| [Lightly Stylized](https://github.com/Mysore-Masala-Studios/Water_Material_Experimentation/releases/latest/download/WaterSystem_LightlyStylized.unitypackage) | Lightly Stylized plane and volume presets, with all required shader support |
+| [Strongly Stylized](https://github.com/Mysore-Masala-Studios/Water_Material_Experimentation/releases/latest/download/WaterSystem_StronglyStylized.unitypackage) | Strongly Stylized plane and volume presets, with all required shader support |
+| [Graphic](https://github.com/Mysore-Masala-Studios/Water_Material_Experimentation/releases/latest/download/WaterSystem_Graphic.unitypackage) | Graphic plane and volume presets, with all required shader support |
+| [Graphs Only](https://github.com/Mysore-Masala-Studios/Water_Material_Experimentation/releases/latest/download/WaterSystem_GraphsOnly.unitypackage) | Both masters and all 34 subgraphs, with the shader support needed to create your own materials |
+| [Complete](https://github.com/Mysore-Masala-Studios/Water_Material_Experimentation/releases/latest/download/WaterSystem_Complete.unitypackage) | All four styles, all eight presets, both masters, and all 34 subgraphs, with all required shader support |
 
 Every package includes the editable graphs, HLSL, textures, caustic atlas, material Inspector, and volume renderer support needed by its shaders. The packages share asset identities, so importing multiple packages updates their common assets instead of duplicating them. Each includes the licence and credit notice.
 
@@ -115,7 +119,7 @@ Every package includes the editable graphs, HLSL, textures, caustic atlas, mater
 | **Unity 6.5** |
 | **Unity 6.6** |
 
-The rendering checks cover Windows with DX11. Platform and graphics API compatibility should be checked in your own project.
+The 2.1.1 underwater rendering checks cover Unity 6.3 LTS and 6.6 on Windows with DX11. The table above lists the Unity versions covered by the original surface release.
 
 ## Performance
 
@@ -170,7 +174,7 @@ For Graphs Only, create a material using `Water System/SG_Water_Plane` or `Water
 ## Supported use
 
 - Refraction uses the opaque scene colour; transparent objects behind the water are not included in that texture.
-- Volume water is intended for a camera outside separate, closed meshes. Underwater cameras and intersecting or overlapping volumes are not supported by this rendering path.
+- Underwater supports one base perspective camera and separate water bodies. Closed volumes need watertight convex meshes. The renderer handles one underwater segment per view ray.
 - Waves, foam, and caustics are visual effects, without fluid or buoyancy simulation.
 - The recorded checks cover Windows. Mobile and XR performance have not been measured.
 

@@ -1,4 +1,4 @@
-Graphs and required shader support
+Water System 2.1.1 · Graphs and required shader support
 
 Exported with Unity 6000.6.2f1. Install Universal RP and Shader Graph in Package Manager before importing; Unity resolves their dependencies.
 Resolved package versions:
@@ -25,5 +25,5 @@ Choose your URP asset in Graphics/Quality settings before running setup. No proj
 Includes required shader dependencies. No demo scenes or project renderer settings are included.
 No preset materials are included. Required HLSL, default textures, caustic atlas, Inspector and volume renderer support accompany the graphs. Create a material from Water System/SG_Water_Plane or Water System/SG_Water_Volume.
 Packages retain shared GUIDs and can be imported together. Importing another package updates the shared assets instead of duplicating them.
-The current system supports viewing water from outside. Underwater camera rendering is not implemented.
+Underwater is opt-in. See Assets/Water/Documentation/Underwater.txt for setup, supported geometry, and the transparent shader integration.
 Free to use, modify and redistribute. Commercial use requires visible credit: Water system by LazySakana — https://lazysakana.co.in. Public credit is optional for noncommercial use. See Assets/Water/Documentation/LICENSE.txt.

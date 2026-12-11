@@ -69,9 +69,13 @@ Edit materials in Unity's Inspector and open either master Shader Graph to adjus
 
 The repository README includes render examples, package downloads, performance measurements, and licence information.
 
+## Underwater
+
+Use **Water → Enable Underwater on Active URP Renderer** and add **Water Body** to an existing water renderer. See [underwater setup and gameplay integration](Assets/Water/Documentation/Underwater.txt) for geometry, profiles, camera immersion, currents, ripples, and opt-in transparent fog. Open **Water → Open Underwater Showcase** in the source project for the camera tour.
+
 ## Current limits
 
 - Refraction uses the opaque scene colour; transparent objects behind the water are not captured.
-- The volume depth pass assumes a camera outside separate closed volumes. Intersecting/overlapping volumes and underwater cameras need additional rendering work.
+- The original volume depth pass supplies exterior thickness. The underwater feature handles separate, watertight convex volumes, bounded planes, and open ocean. Overlapping volumes are outside the supported geometry.
 - Swells and foam are procedural visual effects, without fluid simulation or physical breaking-wave geometry.
 - Performance measurements in the README cover a Windows desktop with DX11. Mobile and XR performance have not been measured.

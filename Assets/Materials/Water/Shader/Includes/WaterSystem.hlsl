@@ -3,6 +3,7 @@
 #if !defined(SHADERGRAPH_PREVIEW)
     #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 #endif
+#include "WaterUnderwaterSampling.hlsl"
 
 // All functions are shared by the plane and closed-volume Shader Graph masters.
 float WaterHash(float2 p) { return frac(sin(dot(p, float2(127.1,311.7))) * 43758.5453); }
@@ -95,6 +96,7 @@ void WaterIntersectionDepth_float(float3 PositionWS, float4 ScreenUV, float RawD
 void WaterSurfaceFoam_float(float3 PositionWS, float Time, float Scale, float Speed, float2 Direction, float Amount, float Stretch, float Intensity, float GlobalIntensity, float Style, float Enabled, float UpFacing, out float Mask)
 {
     Mask=0;UNITY_BRANCH if(Enabled<.5||Amount<.001||Intensity<.001)return;
+    Time=WaterTime(Time);
     float2 direction=normalize(Direction+float2(.0001,.0002));
     float2 p=float2(dot(PositionWS.xz,direction),dot(PositionWS.xz,float2(-direction.y,direction.x)));
     p=p*max(Scale,.01)*float2(1/max(Stretch,.1),1)+float2(-Time*Speed,Time*Speed*.13);
@@ -176,6 +178,7 @@ void WaterLayeredNormals_float(UnityTexture2D WaterNormal, float2 Wave1UV, float
 }
 void WaterStyle_float(float3 ColorIn, float3 EmissionIn, float SmoothnessIn, float SpecularIn, float3 NormalWS, float3 PositionWS, float Style, float AlphaIn, out float3 Color, out float3 Emission, out float Smoothness, out float Specular, out float Alpha)
 {
+    WaterClipCoveredSurface(PositionWS);
     float s=saturate(Style);
     float light=dot(normalize(NormalWS),normalize(float3(-.5,.75,-.4)))*.5+.5;
     float bands=floor(light*3.0+.5)/3.0;
@@ -250,16 +253,28 @@ void WaterCaustics_float(float3 SceneColor,float3 SurfaceWS,float4 ScreenUV,floa
 
 void WaterPlaneSwell_float(float3 LegacyPosition, float Time, float Height, float Length, float Speed, out float3 Position, out float3 Normal)
 {
+    Time=WaterTime(Time);
     float k=6.2831853/max(Length,.1);
     float2 d1=normalize(float2(1,.35)),d2=normalize(float2(-.43,1));
     float a=dot(LegacyPosition.xz,d1)*k-Time*Speed;
     float b=dot(LegacyPosition.xz,d2)*k*1.63-Time*Speed*1.19;
     Position=LegacyPosition+float3(0,(sin(a)+sin(b)*.42)*Height,0);
     float2 slope=Height*k*(cos(a)*d1+cos(b)*.42*1.63*d2);
+    float ripple=WaterRippleHeight(LegacyPosition.xz,Time);
+    Position.y+=ripple;
+    #if !defined(SHADERGRAPH_PREVIEW)
+    if (_WaterRippleCount>0)
+    {
+        float2 p=LegacyPosition.xz;
+        slope+=float2(WaterRippleHeight(p+float2(.01,0),Time)-ripple,
+                      WaterRippleHeight(p+float2(0,.01),Time)-ripple)*100;
+    }
+    #endif
     Normal=normalize(float3(-slope.x,1,-slope.y));
 }
 void WaterVolumeSwell_float(float3 PositionOS, float3 NormalOS, float LegacyHeight, float Time, float Height, float Length, float Speed, out float3 Position, out float3 Normal)
 {
+    Time=WaterTime(Time);
     float k=6.2831853/max(Length,.1);
     float a=dot(PositionOS,float3(.83,.37,.54))*k-Time*Speed;
     float b=dot(PositionOS,float3(-.42,.72,.61))*k*1.6-Time*Speed*.8;
@@ -268,9 +283,18 @@ void WaterVolumeSwell_float(float3 PositionOS, float3 NormalOS, float LegacyHeig
     float3 da=float3(.83,.37,.54)*k;
     float3 db=float3(-.42,.72,.61)*k*1.6;
     Position=PositionOS+Height*float3(sin(a)*.3,sin(b),cos(a)*.3);
+    float ripple=WaterRippleHeight(PositionOS.xz,Time);
+    Position.y+=ripple;
     float3 dx=float3(1,0,0)+Height*float3(cos(a)*da.x*.3,cos(b)*db.x,-sin(a)*da.x*.3);
     float3 dy=float3(0,1,0)+Height*float3(cos(a)*da.y*.3,cos(b)*db.y,-sin(a)*da.y*.3);
     float3 dz=float3(0,0,1)+Height*float3(cos(a)*da.z*.3,cos(b)*db.z,-sin(a)*da.z*.3);
+    #if !defined(SHADERGRAPH_PREVIEW)
+    if (_WaterRippleCount>0)
+    {
+        dx.y+=(WaterRippleHeight(PositionOS.xz+float2(.01,0),Time)-ripple)*100;
+        dz.y+=(WaterRippleHeight(PositionOS.xz+float2(0,.01),Time)-ripple)*100;
+    }
+    #endif
     Normal=normalize(cross(dy,dz)*NormalOS.x+cross(dz,dx)*NormalOS.y+cross(dx,dy)*NormalOS.z);
 }
 void WaterUpFacing_float(float3 NormalWS, float IsVolume, out float Mask) { Mask=lerp(1,smoothstep(.05,.6,NormalWS.y),IsVolume); }
