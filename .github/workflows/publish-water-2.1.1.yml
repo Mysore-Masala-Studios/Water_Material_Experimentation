@@ -1,0 +1,70 @@
+name: Publish Water System 2.1.1
+
+on:
+  schedule:
+    - cron: '7,22,37,52 0 17 12 *'
+      timezone: Asia/Kolkata
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: water-system-v2-1-1
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_API_URL: ${{ github.api_url }}
+      RELEASE_ID: '478666341'
+      RELEASE_TAG: v2.1.1
+      RELEASE_COMMIT: a74298fff9ed81b5867d0eb08948c246dc5bd312
+      RELEASE_DATE: '2026-12-17'
+      RELEASE_TIMEZONE: Asia/Kolkata
+      EXPECTED_ASSETS: >-
+        [
+        {"name":"SHA256SUMS.txt","size":617,"digest":"sha256:cb58a6942b4c8d9cbe4894eb454318a081471fc28f6eb2328ee7693ecff44831"},
+        {"name":"WaterSystem_Complete.unitypackage","size":7793820,"digest":"sha256:96f3954538a02aa7a18fd3751b60d2779acbe8664ab842d2c2f521bbe7ec0f7b"},
+        {"name":"WaterSystem_Graphic.unitypackage","size":3135852,"digest":"sha256:a4dff5c676eac16f754a5cf1db5abd899ca2fb4570e3aa7ae3060e484dcb97fc"},
+        {"name":"WaterSystem_GraphsOnly.unitypackage","size":1889548,"digest":"sha256:a986d2a68e78e3c49606b21b54f9b7409d2d60e7e0da198d547e637e96e29c3d"},
+        {"name":"WaterSystem_LightlyStylized.unitypackage","size":1923663,"digest":"sha256:67d241ccd0a648f0edc1eb221a471fe0f090154a691e4a173e1c68ae242033ff"},
+        {"name":"WaterSystem_Realistic.unitypackage","size":5562222,"digest":"sha256:ada1f2cb6a2e8997ccbebb4770ee61895944dc613cbb21ea4edaf9c6bf664d82"},
+        {"name":"WaterSystem_StronglyStylized.unitypackage","size":2838712,"digest":"sha256:4d6be4d2752415b4f09576b593e44d689b26f2c5bb70fcc79b85734814e5d885"}
+        ]
+    steps:
+      - name: Verify the release and publish on the scheduled date
+        shell: bash
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == schedule && "$(TZ="$RELEASE_TIMEZONE" date +%F)" != "$RELEASE_DATE" ]]; then
+            echo "The scheduled release date is $RELEASE_DATE."
+            exit 0
+          fi
+
+          url="$GH_API_URL/repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID"
+          request=(curl --silent --show-error --fail-with-body --retry 2 --connect-timeout 10 --max-time 25
+            -H "Authorization: Bearer $GH_TOKEN"
+            -H 'Accept: application/vnd.github+json'
+            -H 'X-GitHub-Api-Version: 2022-11-28')
+          release=$("${request[@]}" "$url")
+          jq -e --arg tag "$RELEASE_TAG" --arg commit "$RELEASE_COMMIT" --argjson assets "$EXPECTED_ASSETS" '
+            .tag_name == $tag and .target_commitish == $commit and .prerelease == false and
+            ([.assets[] | select(.state == "uploaded") | {name, size, digest}] | sort_by(.name)) ==
+            ($assets | sort_by(.name))
+          ' <<< "$release" > /dev/null
+
+          if jq -e '.draft == false' <<< "$release" > /dev/null; then
+            echo "$RELEASE_TAG is already published."
+            exit 0
+          fi
+          if [[ "$GITHUB_EVENT_NAME" != schedule ]]; then
+            echo "Draft $RELEASE_TAG and all seven assets verified. Manual runs only verify the draft."
+            exit 0
+          fi
+
+          published=$("${request[@]}" --request PATCH -H 'Content-Type: application/json' \
+            --data '{"draft":false,"make_latest":"true"}' "$url")
+          jq -er '. | select(.draft == false) | .html_url' <<< "$published"
