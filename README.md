@@ -93,18 +93,18 @@ The smaller subgraphs separate individual effects from the main material flow. F
 
 The active masters live in `Assets/Materials/Water/Shader/Masters`. Their shared subgraphs are organized by role under `Subgraphs`. The volume material also uses a renderer feature for its depth support. You can use the presets and Inspector controls without opening the graphs.
 
-## Download a package
+## Download Water System 2.1.1
 
-Download the ready-made `.unitypackage` files from [GitHub Releases](https://github.com/Mysore-Masala-Studios/Water_Material_Experimentation/releases/latest). Choose a style package, Graphs Only, or Complete.
+Download the ready-made `.unitypackage` files from [GitHub Releases](https://github.com/Mysore-Masala-Studios/Water_Material_Experimentation/releases/tag/v2.1.1). Choose a style package, Graphs Only, or Complete.
 
 | Download | Contents |
 | --- | --- |
-| [Realistic](https://github.com/Mysore-Masala-Studios/Water_Material_Experimentation/releases/latest/download/WaterSystem_Realistic.unitypackage) | Realistic plane and volume presets, with all required shader support |
-| [Lightly Stylized](https://github.com/Mysore-Masala-Studios/Water_Material_Experimentation/releases/latest/download/WaterSystem_LightlyStylized.unitypackage) | Lightly Stylized plane and volume presets, with all required shader support |
-| [Strongly Stylized](https://github.com/Mysore-Masala-Studios/Water_Material_Experimentation/releases/latest/download/WaterSystem_StronglyStylized.unitypackage) | Strongly Stylized plane and volume presets, with all required shader support |
-| [Graphic](https://github.com/Mysore-Masala-Studios/Water_Material_Experimentation/releases/latest/download/WaterSystem_Graphic.unitypackage) | Graphic plane and volume presets, with all required shader support |
-| [Graphs Only](https://github.com/Mysore-Masala-Studios/Water_Material_Experimentation/releases/latest/download/WaterSystem_GraphsOnly.unitypackage) | Both masters and all 34 subgraphs, with the shader support needed to create your own materials |
-| [Complete](https://github.com/Mysore-Masala-Studios/Water_Material_Experimentation/releases/latest/download/WaterSystem_Complete.unitypackage) | All four styles, all eight presets, both masters, and all 34 subgraphs, with all required shader support |
+| [Realistic](https://github.com/Mysore-Masala-Studios/Water_Material_Experimentation/releases/download/v2.1.1/WaterSystem_Realistic.unitypackage) | Realistic plane and volume presets, with all required shader support |
+| [Lightly Stylized](https://github.com/Mysore-Masala-Studios/Water_Material_Experimentation/releases/download/v2.1.1/WaterSystem_LightlyStylized.unitypackage) | Lightly Stylized plane and volume presets, with all required shader support |
+| [Strongly Stylized](https://github.com/Mysore-Masala-Studios/Water_Material_Experimentation/releases/download/v2.1.1/WaterSystem_StronglyStylized.unitypackage) | Strongly Stylized plane and volume presets, with all required shader support |
+| [Graphic](https://github.com/Mysore-Masala-Studios/Water_Material_Experimentation/releases/download/v2.1.1/WaterSystem_Graphic.unitypackage) | Graphic plane and volume presets, with all required shader support |
+| [Graphs Only](https://github.com/Mysore-Masala-Studios/Water_Material_Experimentation/releases/download/v2.1.1/WaterSystem_GraphsOnly.unitypackage) | Both masters and all 34 subgraphs, with the shader support needed to create your own materials |
+| [Complete](https://github.com/Mysore-Masala-Studios/Water_Material_Experimentation/releases/download/v2.1.1/WaterSystem_Complete.unitypackage) | All four styles, all eight presets, both masters, and all 34 subgraphs, with all required shader support |
 
 Every package includes the editable graphs, HLSL, textures, caustic atlas, material Inspector, and volume renderer support needed by its shaders. The packages share asset identities, so importing multiple packages updates their common assets instead of duplicating them. Each includes the licence and credit notice.
 
