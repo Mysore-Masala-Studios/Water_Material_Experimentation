@@ -22,7 +22,7 @@ Underwater rendering is opt-in for the four existing styles. It adds a moving wa
 
 Use the **Plane** material for a water surface with scenery below it. Use the **Volume** material for a separate closed mesh with visible sides. The renders show the volume material on water blocks and curved samples.
 
-> **Camera inside the volume:** The Volume material is designed to be viewed from outside the water. This release does not include an underwater shader or effect for a camera inside the volume, and entering the water does not switch to an underwater view. An underwater rendering system is planned for the next update.
+> **Camera inside the volume:** Water System v1.0.0 does not support underwater rendering. In v2.1.1, underwater rendering is opt-in. See the [v2.1.1 underwater setup guide](https://github.com/Mysore-Masala-Studios/Water_Material_Experimentation/blob/v2.1.1/Assets/Water/Documentation/Underwater.txt) to enable it.
 
 | Style | Appearance |
 | --- | --- |
